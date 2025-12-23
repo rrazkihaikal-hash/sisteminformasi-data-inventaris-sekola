@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Inventaris Sekolah Terpadu</title>
+    <style>
+        /* --- CSS Global --- */
+        body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; background-color: #f4f7f6; color: #333; }
+        .hidden { display: none !important; }
+
+        /* --- CSS Login Page --- */
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #007bff;
+        }
+        .login-container {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 100%; max-width: 380px; text-align: center;
+        }
+        .login-container h2 { color: #007bff; margin-bottom: 25px; font-size: 1.8em; }
+        .login-container .form-group { margin-bottom: 20px; text-align: left; }
+        .login-container label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+        .login-container input { width: 100%; padding: 12px; border: 1px solid #ced4da; border-radius: 6px; box-sizing: border-box; font-size: 1em; }
+        .login-btn { background-color: #28a745; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 1.1em; width: 100%; margin-top: 10px; }
+        .login-btn:hover { background-color: #218838; }
+
+        /* --- CSS Dashboard/App Layout --- */
+        header { background-color: #007bff; color: white; padding: 20px 0; text-align: center; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+        nav { background-color: #343a40; padding: 10px 0; text-align: center; }
+        nav a { color: white; text-decoration: none; padding: 10px 20px; margin: 0 5px; border-radius: 4px; transition: background-color 0.3s; cursor: pointer; }
+        nav a:hover { background-color: #495057; }
+        .container { width: 90%; max-width: 1200px; margin: 20px auto; padding: 20px; background-color: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.05); }
+        h2 { border-bottom: 2px solid #007bff; padding-bottom: 10px; color: #007bff; margin-top: 0; }
+        
+        /* Statistik Dashboard */
+        .stats-grid { display: flex; justify-content: space-around; margin-bottom: 30px; }
+        .stat-box { background-color: #e9f0ff; padding: 20px; border-radius: 6px; width: 30%; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+        .stat-box h3 { margin: 0 0 10px 0; font-size: 1.5em; color: #333; }
+        .stat-box p { font-size: 2.5em; font-weight: bold; color: #007bff; }
+
+        /* Tabel Inventaris */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #007bff; color: white; text-transform: uppercase; font-size: 0.9em; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        .action-button { padding: 5px 10px; margin-right: 5px; border: none; border-radius: 4px; cursor: pointer; color: white; font-size: 0.85em; }
+        .edit-btn { background-color: #ffc107; }
+        .delete-btn { background-color: #dc3545; }
+
+        /* Formulir Input */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; }
+        .submit-btn { background-color: #28a745; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; width: 100%; margin-top: 10px; }
+        .logout-btn { background-color: #dc3545; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; float: right; margin-top: -5px; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <div class="logo">🏢</div>
+            <h2>Sistem Inventaris Sekolah</h2>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Nama Pengguna (Admin/Petugas):</label>
+                    <input type="text" id="username" required placeholder="Gunakan: admin">
+                </div>
+                <div class="form-group">
+                    <label for="password">Kata Sandi:</label>
+                    <input type="password" id="password" required placeholder="Gunakan: 123456">
+                </div>
+                <button type="submit" class="login-btn">Masuk ke Sistem</button>
+            </form>
+            <p id="loginMessage" style="color: red; margin-top: 15px;" class="hidden">Username atau Password salah!</p>
+        </div>
+    </div>
+
+    <div id="appContainer" class="hidden">
+        <header>
+            <button class="logout-btn" onclick="logout()">Keluar (Logout)</button>
+            <h1>Manajemen Inventaris Sekolah</h1>
+            <p id="headerMessage">Dashboard</p>
+        </header>
+
+        <nav>
+            <a onclick="showSection('dashboardSection')">Dashboard</a>
+            <a onclick="showSection('inputSection')">Input Barang Baru</a>
+            <a onclick="showSection('dashboardSection')">Lihat Inventaris</a>
+        </nav>
+
+        <div id="dashboardSection" class="container">
+            <h2>📊 Dashboard & Data Inventaris</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-box"><h3>Total Aset</h3><p id="totalAset">0</p></div>
+                <div class="stat-box"><h3>Kondisi Baik</h3><p id="asetBaik" style="color: #28a745;">0</p></div>
+                <div class="stat-box"><h3>Rusak</h3><p id="asetRusak" style="color: #dc3545;">0</p></div>
+            </div>
+
+            <h2 style="margin-top: 30px;">📜 Daftar Data Inventaris</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Kode Aset</th>
+                        <th>Nama Barang</th>
+                        <th>Lokasi</th>
+                        <th>Jumlah</th>
+                        <th>Kondisi</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="inventarisTableBody">
+                    </tbody>
+            </table>
+        </div>
+
+        <div id="inputSection" class="container hidden">
+            <h2>➕ Input Data Barang Baru</h2>
+            
+            <form id="inventarisForm">
+                <div class="form-group">
+                    <label for="kode_aset">Kode Aset:</label>
+                    <input type="text" id="kode_aset_input" name="kode_aset" required placeholder="Contoh: INV-LAB-001">
+                </div>
+
+                <div class="form-group">
+                    <label for="nama_barang">Nama Barang:</label>
+                    <input type="text" id="nama_barang_input" name="nama_barang" required placeholder="Contoh: Kursi Lipat">
+                </div>
+
+                <div class="form-group">
+                    <label for="jumlah">Jumlah:</label>
+                    <input type="number" id="jumlah_input" name="jumlah" min="1" required value="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="lokasi">Lokasi/Ruangan:</label>
+                    <select id="lokasi_input" name="lokasi" required>
+                        <option value="Lab Komputer">Lab Komputer</option>
+                        <option value="Perpustakaan">Perpustakaan</option>
+                        <option value="Ruang Guru">Ruang Guru</option>
+                        <option value="Gudang">Gudang</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="kondisi">Kondisi:</label>
+                    <select id="kondisi_input" name="kondisi" required>
+                        <option value="Baik">Baik</option>
+                        <option value="Rusak Ringan">Rusak Ringan</option>
+                        <option value="Rusak Berat">Rusak Berat</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">Simpan Data Barang</button>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. Fungsi Simulasi Login ---
+        const USERNAME = 'admin';
+        const PASSWORD = '123456';
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const loginMessage = document.getElementById('loginMessage');
+
+            if (user === USERNAME && pass === PASSWORD) {
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                loginMessage.classList.add('hidden');
+                renderTable(); // Muat data setelah login
+            } else {
+                loginMessage.classList.remove('hidden');
+            }
+        });
+
+        function logout() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('appContainer').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // --- 2. Fungsi Navigasi Tampilan ---
+        function showSection(sectionId) {
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('inputSection').classList.add('hidden');
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            const headerMap = {
+                'dashboardSection': 'Dashboard',
+                'inputSection': 'Input Data Inventaris Baru'
+            };
+            document.getElementById('headerMessage').textContent = headerMap[sectionId];
+
+            if (sectionId === 'dashboardSection') {
+                renderTable(); // Refresh tabel saat kembali ke dashboard
+            }
+        }
+
+        // --- 3. Fungsi Penyimpanan Data (Simulasi Database) ---
+        let inventarisData = JSON.parse(localStorage.getItem('inventaris')) || [
+            // Data Awal (Contoh)
+            { id: 1, kode_aset: 'INV-LAB-001', nama_barang: 'Komputer PC Set', jumlah: 25, lokasi: 'Lab Komputer', kondisi: 'Baik' },
+            { id: 2, kode_aset: 'INV-PST-005', nama_barang: 'Rak Buku Kayu', jumlah: 2, lokasi: 'Perpustakaan', kondisi: 'Rusak Ringan' },
+            { id: 3, kode_aset: 'INV-RGR-010', nama_barang: 'Meja Kerja Guru', jumlah: 15, lokasi: 'Ruang Guru', kondisi: 'Baik' }
+        ];
+
+        function saveInventaris() {
+            localStorage.setItem('inventaris', JSON.stringify(inventarisData));
+        }
+
+        // --- 4. Fungsi Menampilkan Data ke Tabel & Statistik ---
+        function renderTable() {
+            const tbody = document.getElementById('inventarisTableBody');
+            tbody.innerHTML = '';
+            
+            let totalAset = 0;
+            let baikCount = 0;
+            let rusakCount = 0;
+
+            inventarisData.forEach((item, index) => {
+                const row = tbody.insertRow();
+                const statusColor = item.kondisi.includes('Rusak') ? '#dc3545' : '#28a745';
+
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${item.kode_aset}</td>
+                    <td>${item.nama_barang}</td>
+                    <td>${item.lokasi}</td>
+                    <td>${item.jumlah}</td>
+                    <td style="color: ${statusColor}; font-weight: bold;">${item.kondisi}</td>
+                    <td>
+                        <button class="action-button delete-btn" onclick="deleteItem(${item.id})">Hapus</button>
+                    </td>
+                `;
+
+                totalAset += item.jumlah;
+                if (item.kondisi === 'Baik') {
+                    baikCount += item.jumlah;
+                } else {
+                    rusakCount += item.jumlah;
+                }
+            });
+
+            // Update Statistik
+            document.getElementById('totalAset').textContent = totalAset;
+            document.getElementById('asetBaik').textContent = baikCount;
+            document.getElementById('asetRusak').textContent = rusakCount;
+        }
+
+        // --- 5. Fungsi Menambah Data Baru ---
+        document.getElementById('inventarisForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newItem = {
+                id: Date.now(), // ID unik berdasarkan timestamp
+                kode_aset: document.getElementById('kode_aset_input').value,
+                nama_barang: document.getElementById('nama_barang_input').value,
+                jumlah: parseInt(document.getElementById('jumlah_input').value),
+                lokasi: document.getElementById('lokasi_input').value,
+                kondisi: document.getElementById('kondisi_input').value
+            };
+
+            inventarisData.push(newItem);
+            saveInventaris();
+            renderTable();
+
+            alert(`Barang "${newItem.nama_barang}" berhasil ditambahkan!`);
+            this.reset(); // Reset form setelah input
+            showSection('dashboardSection'); // Kembali ke tampilan dashboard
+        });
+
+        // --- 6. Fungsi Menghapus Data ---
+        function deleteItem(id) {
+            if (confirm('Yakin ingin menghapus item ini?')) {
+                inventarisData = inventarisData.filter(item => item.id !== id);
+                saveInventaris();
+                renderTable();
+            }
+        }
+
+        // --- Inisialisasi ---
+        // Jika data sudah ada di localStorage, tampilkan langsung
+        if (inventarisData.length > 0) {
+            // Ini hanya untuk simulasi, aslinya harus ada cek otentikasi
+            // Tapi karena login di-handle JS, kita biarkan halaman login muncul dulu
+        }
+    </script>
+
+</body>
+</html>
